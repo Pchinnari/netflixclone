@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Netflix Clone – Feature Section + Carousel</title>
+  <style>
+    :root {
+      --netflix-red: #E50914;
+      /* official Netflix Red */
+      --netflix-dark: #141414;
+      --text: #ffffff;
+      --muted: #777;
+      --card: #1a1a1a;
+      --border: #222;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #000;
+      color: var(--text);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 4vw;
+      background: linear-gradient(180deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, 0));
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo img {
+      width: 150px;
+      height: auto;
+      display: block
+    }
+
+    .header-right {
+      display: flex;
+      gap: 12px;
+      align-items: center
+    }
+
+    .lang {
+      appearance: none;
+      background: transparent;
+      color: #fff;
+      border: 1px solid #555;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .btn {
+      background: var(--netflix-red);
+      color: #fff;
+      border: 0;
+      border-radius: 4px;
+      padding: 9px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      filter: brightness(.9)
+    }
+
+    .link-btn {
+      color: inherit;
+      text-decoration: none
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 68vh;
+      display: grid;
+      place-items: center;
+      background: url("https://assets.nflxext.com/ffe/siteui/vlv3/3e4bd046-85a3-40e1-842d-fa11cec84349/web/IN-en-20250818-TRIFECTA-perspective_4bd1b66d-bbb6-4bc6-ba8f-ecbba53a1278_large.jpg") center/cover no-repeat;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(80% 60% at 50% 40%, rgba(0, 0, 0, .25), rgba(0, 0, 0, .65) 55%, rgba(0, 0, 0, .9) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      text-align: center;
+      padding: 0 4vw;
+      max-width: 900px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 6vw, 52px);
+      margin: 0 0 12px
+    }
+
+    .hero p {
+      font-size: clamp(16px, 2.4vw, 20px);
+      margin: 6px 0
+    }
+
+    .email-hero {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap
+    }
+
+    .email-hero input[type="email"] {
+      padding: 14px 12px;
+      font-size: 16px;
+      width: min(420px, 86vw);
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #0f0f0f;
+      color: #fff;
+    }
+
+    .email-hero button {
+      padding: 14px 18px;
+      font-size: 16px
+    }
+
+    /* Rail title */
+    .rail {
+      padding: 28px 4vw 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rail h2 {
+      margin: 0;
+      font-size: 22px
+    }
+
+    /* Carousel (scroll-snap) */
+    .carousel {
+      position: relative;
+      padding: 0 4vw 32px;
+    }
+
+    .track {
+      display: grid;
+      grid-auto-flow: column;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      /* MDN scroll-snap */
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .track::-webkit-scrollbar {
+      display: none
+    }
+
+    .card {
+      scroll-snap-align: start;
+      inline-size: 220px;
+      block-size: 330px;
+      background: var(--card);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      flex: 0 0 auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+      transform: translateZ(0);
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .35s ease
+    }
+
+    .card:hover img {
+      transform: scale(1.06)
+    }
+
+    .scroll-btn {
+      position: absolute;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      inline-size: 44px;
+      block-size: 44px;
+      border-radius: 50%;
+      border: 1px solid #555;
+      background: rgba(0, 0, 0, .6);
+      color: #fff;
+      font-size: 22px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    .scroll-btn.left {
+      inset-inline-start: 8px
+    }
+
+    .scroll-btn.right {
+      inset-inline-end: 8px
+    }
+
+    .scroll-btn:hover {
+      background: var(--netflix-red);
+      border-color: transparent
+    }
+
+    /* More Reasons */
+    .section {
+      border-block: 8px solid var(--border);
+      padding: 56px 4vw;
+      background: #000;
+    }
+
+    .section h2 {
+      text-align: center;
+      font-size: clamp(22px, 3.2vw, 32px);
+      margin: 0 0 28px
+    }
+
+    .reasons {
+      display: grid;
+      gap: 18px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    @media (min-width:720px) {
+      .reasons {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
+    .reason {
+      background-color : var();
+      border: 1px solid #2a2a2a;
+      padding: 24px;
+      border-radius: 12px;
+    }
+
+    .reason strong {
+      display: block;
+      margin-bottom: 6px
+    }
+
+    /* FAQ (accessible accordion) */
+    .faq {
+      max-width: 900px;
+      margin: 56px auto;
+      padding: 0 4vw
+    }
+
+    .faq h3 {
+      font-size: clamp(20px, 3vw, 28px)
+    }
+
+    .accordion {
+      display: grid;
+      gap: 10px
+    }
+
+    .accordion button[aria-expanded] {
+      width: 100%;
+      text-align: left;
+      padding: 18px 18px;
+      font-size: 18px;
+      border: 0;
+      border-radius: 6px;
+      background: #2a2a2a;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .accordion button[aria-expanded="true"] {
+      background: #3a3a3a
+    }
+
+    .accordion .panel {
+      border: 1px solid #2a2a2a;
+      border-radius: 0 0 6px 6px;
+      padding: 0 18px 18px;
+      display: none;
+      background: #111;
+    }
+
+    .accordion .panel[data-open="true"] {
+      display: block
+    }
+
+    /* Footer */
+    .footer {
+      background: #111;
+      color: var(--muted);
+      padding: 36px 4vw;
+      font-size: .95rem;
+      text-align: center;
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+      margin: 0 8px
+    }
+
+    .footer a:hover {
+      text-decoration: underline
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="logo">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix" />
+    </div>
+    <div class="header-right">
+      <select class="lang" aria-label="Select language">
+        <option>English</option>
+        <option>Hindi</option>
+      </select>
+      <a class="link-btn" ><button class="btn" type="button" onclick="window.location.href='signin.html'">Sign In</button></a>
+
+    </div>
+  </header>
+  <section class="hero" aria-label="Intro">
+    <div class="hero-content">
+      <h1>Unlimited movies, TV shows and more</h1>
+      <p><strong>Starts at ₹149. Cancel anytime.</strong></p>
+      <p>Ready to watch? Enter your email to create or restart your membership.</p>
+      <form class="email-hero" onsubmit="event.preventDefault()">
+        <label class="sr-only" for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="Email address" required />
+        <button class="btn" type="submit" aria-label="Get Started">Get Started</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Carousel -->
+  <div class="rail">
+    <h2>Trending Now</h2>
+  </div>
+  <section class="carousel" aria-label="Trending titles">
+    <button class="scroll-btn left" type="button" aria-label="Scroll left">‹</button>
+    <div class="track" id="track" tabindex="0" role="list">
+      <!-- Cards -->
+      <figure class="card" role="listitem">
+        <img
+          src="https://occ-0-2661-3663.1.nflxso.net/dnm/api/v6/mAcAr9TxZIVbINe88xb3Teg5_OA/AAAABRhpHnfh6ia4QcotnBIjOTFL15LZcxTPjXf5VFU_E_ayrXSswVPM_vAfqrmSoUqf-gC_bRjsC6918GtEasl95dPq6PmppVAHtndE5xrFBIzsX0JVN6c9w-0AVT1lkdh3b6Xa.webp?r=2b8"
+          alt="Title 1">
+      </figure>
+      <figure class="card" role="listitem">
+        <img
+          src="https://occ-0-2661-3663.1.nflxso.net/dnm/api/v6/mAcAr9TxZIVbINe88xb3Teg5_OA/AAAABcK02fNAXg4aOs5yvSF21rM5tNJUY_CpdHczoWzv6Jx9piGyD2nSXtuAhJZtzUWTXOynw38JtkN78cU5dHzG2K-cAJVvWhJcve-ChY3uorTAXlC5hgeaXvgLZLX4AAc6na5h.webp?r=c28"
+          alt="Title 2">
+      </figure>
+      <figure class="card" role="listitem">
+        <img
+          src="https://occ-0-2661-3663.1.nflxso.net/dnm/api/v6/mAcAr9TxZIVbINe88xb3Teg5_OA/AAAABU73BvQjJgydQFEJ-vZZw9QtO8fL6lIxc71x9tOqxgDWh_BHokCWPIbGC5AxJjDk0D_sIH5KhmmYm9HLr3DKUXg8eo6nzF0rtSI.webp?r=d95"
+          alt="Title 3">
+      </figure>
+      <figure class="card" role="listitem">
+        <img
+          src="https://occ-0-2661-3663.1.nflxso.net/dnm/api/v6/mAcAr9TxZIVbINe88xb3Teg5_OA/AAAABaW57jWqw0Gs9gqgmW816THwyNfPqphIiruQRFy9KXtt9PTPJpB4kzDKriPcpNjPKCj0itu1Yfjl-CR8rGEokBHPKE4O9lZQHXHRRpUHEelwoKk8lOf4gqlws-HnR2iZeSk4.webp?r=609"
+          alt="Title 4">
+      </figure>
+      <figure class="card" role="listitem">
+        <img
+          src="https://occ-0-2661-3663.1.nflxso.net/dnm/api/v6/mAcAr9TxZIVbINe88xb3Teg5_OA/AAAABW4CRQBTGOLc0WyihSpFMTOpyH2ehGTLXjUQK4Jmawmx11SukR4ffRUDng7u_YpZbAbyDcLEzN9bPQy8bf1qaY60J2VNo1VPkKwG2dCaZMYK91pMQqitdlJ0EL01ohzZtiO1.webp?r=4f3"
+          alt="Title 5">
+      </figure>
+      <figure class="card" role="listitem">
+        <img
+          src="https://occ-0-2661-3663.1.nflxso.net/dnm/api/v6/mAcAr9TxZIVbINe88xb3Teg5_OA/AAAABace3lfDYdvDP5GhS8n6Djz3jW0sjZtFLOYIGR9fQQS48CE1DC8PQ8-DlTy5qKPDPjeQcfX7AVJzFKz2zW2lsbUq5yiYN0g1NmTRk6F4dajOtAdVKLn_bBW6tGbQr22e74Mx.webp?r=fb9"
+          alt="Title 6">
+      </figure>
+      <figure class="card" role="listitem">
+        <img
+          src="https://occ-0-2661-3663.1.nflxso.net/dnm/api/v6/mAcAr9TxZIVbINe88xb3Teg5_OA/AAAABVVzJ7Q5ewWWr7Ju9Vpu5gUq1Guy_hTrvChxJceb-sKqWPiIs1YGHsy_iC2mNT5bKs2BepshCHriwd7IQhYM2HPuqd7MBfqMXFL8nXJshtQEi6-KAKZAcSvG7xE3daK4ABuC.webp?r=81a"
+          alt="Title 7">
+      </figure>
+      <figure class="card" role="listitem">
+        <img
+          src="https://occ-0-2661-3663.1.nflxso.net/dnm/api/v6/mAcAr9TxZIVbINe88xb3Teg5_OA/AAAABYGL4_ns5MGTE5-Yd3ZQVB5apyY9yxQ39lxjT_27ehdoGzrxRwNc4osgXEeifcv9yO_MgMySL-p6hMxtQZnIEkZmyglIJ7wm7ik.webp?r=c23"
+          alt="Title 8">
+      </figure>
+      <figure class="card" role="listitem">
+        <img
+          src="https://occ-0-2661-3663.1.nflxso.net/dnm/api/v6/mAcAr9TxZIVbINe88xb3Teg5_OA/AAAABWtQdcUd4n6VKz6HTm_IbI2cOq0VDU7fDQpomIXBLuCYqtJ4j8hj2pz7j6spnX2osjRgTMJQ9xkMieYZWqC6xC8G4tGlTLJBm3I.webp?r=cc2"
+          alt="Title 9">
+      </figure>
+    </div>
+    <button class="scroll-btn right" type="button" aria-label="Scroll right">›</button>
+  </section>
+
+  <!-- More Reasons -->
+  <section class="section">
+    <h2>More Reasons to Join</h2>
+    <div class="reasons">
+      <div class="reason"><strong>Enjoy on your TV</strong>Watch on smart TVs, PlayStation, Xbox, Chromecast, Apple TV,
+        Blu-ray players and more.</div>
+      <div class="reason"><strong>Download to watch offline</strong>Save your favourites easily and always have
+        something to watch.</div>
+      <div class="reason"><strong>Watch everywhere</strong>Stream unlimited movies and TV shows on your phone, tablet,
+        laptop and TV.</div>
+      <div class="reason"><strong>Create profiles for kids</strong>Send kids on adventures with their favourite
+        characters in a space made just for them — free with your membership.</div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" aria-labelledby="faq-title">
+    <h3 id="faq-title">Frequently Asked Questions</h3>
+    <div class="accordion" id="accordion">
+      <!-- Item -->
+      <div>
+        <button type="button" aria-expanded="false" aria-controls="p1" id="h1">What is Netflix?</button>
+        <div class="panel" id="p1" role="region" aria-labelledby="h1">
+          <p>Netflix is a streaming service that offers a wide variety of award-winning TV shows, movies, anime,
+            documentaries and more on thousands of internet-connected devices.</p>
+        </div>
+      </div>
+      <!-- Item -->
+      <div>
+        <button type="button" aria-expanded="false" aria-controls="p2" id="h2">How much does Netflix cost?</button>
+        <div class="panel" id="p2" role="region" aria-labelledby="h2">
+          <p>Plans start at ₹149/month. No extra fees, no contracts.</p>
+        </div>
+      </div>
+      <!-- Item -->
+      <div>
+        <button type="button" aria-expanded="false" aria-controls="p3" id="h3">Where can I watch?</button>
+        <div class="panel" id="p3" role="region" aria-labelledby="h3">
+          <p>Watch anywhere, anytime. Sign in with your account to watch instantly on the web at netflix.com from your
+            personal computer or on smart TVs, phones, tablets and more.</p>
+        </div>
+      </div>
+      <!-- Item -->
+      <div>
+        <button type="button" aria-expanded="false" aria-controls="p4" id="h4">How do I cancel?</button>
+        <div class="panel" id="p4" role="region" aria-labelledby="h4">
+          <p>Cancel online anytime in just two clicks. There are no cancellation fees – start or stop your account
+            anytime.</p>
+        </div>
+      </div>
+      <!-- Item -->
+      <div>
+        <button type="button" aria-expanded="false" aria-controls="p5" id="h5">What can I watch on Netflix?</button>
+        <div class="panel" id="p5" role="region" aria-labelledby="h5">
+          <p>Netflix has an extensive library of feature films, documentaries, TV programmes, anime, award-winning
+            Netflix originals and more.</p>
+        </div>
+      </div>
+      <!-- Item -->
+      <div>
+        <button type="button" aria-expanded="false" aria-controls="p6" id="h6">Is Netflix good for kids?</button>
+        <div class="panel" id="p6" role="region" aria-labelledby="h6">
+          <p>Netflix Kids experience is included in your membership to give parents control while kids enjoy
+            family-friendly TV shows and films in their own space.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Questions? Call 000-800-919-1743</p>
+    <p>
+      <a href="#">FAQ</a> | <a href="#">Help Centre</a> | <a href="#">Account</a> | <a href="#">Media Centre</a> |
+      <a href="#">Investor Relations</a> | <a href="#">Jobs</a> | <a href="#">Ways to Watch</a> | <a href="#">Terms of
+        Use</a> |
+      <a href="#">Privacy</a> | <a href="#">Cookie Preferences</a> | <a href="#">Corporate Information</a> |
+      <a href="#">Contact Us</a> | <a href="#">Speed Test</a> | <a href="#">Legal Notices</a> | <a href="#">Only on
+        Netflix</a>
+    </p>
+    <p>Select Language: English • Netflix India</p>
+    <p style="font-size:.85rem">This page uses third-party images for educational/demo purposes.</p>
+  </footer>
+
+  <script>
+    /* Carousel controls + keyboard support */
+    const track = document.getElementById('track');
+    const leftBtn = document.querySelector('.scroll-btn.left');
+    const rightBtn = document.querySelector('.scroll-btn.right');
+    const SCROLL = 240; // one card width-ish
+
+    leftBtn.addEventListener('click', () => track.scrollBy({ left: -SCROLL, behavior: 'smooth' }));
+    rightBtn.addEventListener('click', () => track.scrollBy({ left: SCROLL, behavior: 'smooth' }));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); track.scrollBy({ left: -SCROLL, behavior: 'smooth' }); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); track.scrollBy({ left: SCROLL, behavior: 'smooth' }); }
+    });
+    const acc = document.getElementById('accordion');
+    acc.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[aria-expanded]');
+      if (!btn) return;
+      const open = btn.getAttribute('aria-expanded') === 'true';
+ 
+      acc.querySelectorAll('button[aria-expanded="true"]').forEach(b => {
+        if (b !== btn) { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).dataset.open = 'false'; }
+      });
+      btn.setAttribute('aria-expanded', String(!open));
+      document.getElementById(btn.getAttribute('aria-controls')).dataset.open = String(!open);
+    });
+
+    const sr = document.createElement('style');
+    sr.textContent = `.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}`;
+    document.head.appendChild(sr);
+  </script>
+</body>
+
+</html>
